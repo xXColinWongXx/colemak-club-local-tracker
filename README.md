@@ -51,24 +51,6 @@ http://127.0.0.1:8765
 
 They are not written into this Git repository and are not uploaded. Clearing browser site data can delete them, so periodically use **Progress → Export JSON**. The JSON file is a complete restoreable backup; CSV is intended for spreadsheet analysis.
 
-## Put this repository on your GitHub
-
-The downloaded folder is already initialized as a Git repository with the original Colemak Club repository configured as `upstream`.
-
-Create an empty private repository on GitHub, then run:
-
-```bash
-git remote add origin https://github.com/YOUR-USERNAME/colemak-club-local-tracker.git
-git push -u origin main
-```
-
-With the GitHub CLI installed and authenticated, the one-command alternative is:
-
-```bash
-gh repo create colemak-club-local-tracker --private --source=. --remote=origin --push
-```
-
-Your source code goes to GitHub. Your typing history remains in the browser unless you deliberately commit an exported backup.
 
 ## Development
 
@@ -87,6 +69,3 @@ node --check logic/app.js
 node --check logic/tracker.js
 ```
 
-## Attribution and license
-
-This project is based on Colemak Club, itself a fork of Colemak Academy. The source remains licensed under the GNU Affero General Public License v3 or later. See `LICENSE` and `UPSTREAM.md`.
