@@ -1,0 +1,7 @@
+.DS_Store
+.colemak-server.pid
+.colemak-server.log
+screenshots/
+*.log
+typing-history*.json
+typing-history*.csv

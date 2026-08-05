@@ -1,0 +1,233 @@
+<!--
+Colemak Club Local Tracker
+Based on Colemak Club, licensed under GNU AGPL v3 or later.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colemak Club Local Tracker</title>
+  <meta name="description" content="Offline Colemak-DH typing trainer with private local progress tracking.">
+  <link rel="icon" href="img/favicon.webp">
+  <link rel="stylesheet" type="text/css" href="logic/main.css">
+</head>
+<body>
+  <div id="selectors">
+    <div>
+      <select id="layout" autocomplete="off" aria-label="Keyboard layout">
+        <option value="colemak">Colemak</option>
+        <option value="colemakdh">Colemak-DH</option>
+        <option disabled></option>
+        <option value="tarmak">Tarmak</option>
+        <option value="tarmakdh">Tarmak-DH</option>
+        <option disabled></option>
+        <option value="azerty">AZERTY</option>
+        <option value="dvorak">Dvorak</option>
+        <option value="lefthandeddvorak">Left-handed Dvorak</option>
+        <option value="qwerty">QWERTY</option>
+        <option value="workman">Workman</option>
+        <option value="canary">Canary</option>
+        <option disabled></option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div>
+      <select id="keyboard" autocomplete="off" aria-label="Keyboard type">
+        <option value="ansi">ANSI</option>
+        <option value="iso">ISO</option>
+        <option value="ortho">Ortho</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="topActions">
+    <button id="progressButton" class="progressButton" type="button">Progress</button>
+    <button class="preferenceButton" type="button" aria-label="Preferences"></button>
+  </div>
+
+  <div class="preferenceMenu">
+    <button class="closePreferenceButton" type="button" aria-label="Close preferences"></button>
+    <ul class="preferences">
+      <li>Capital Letters Allowed<input class="capitalLettersAllowed" type="checkbox" autocomplete="off"></li>
+      <li>Require Backspace Correction<input class="requireBackspaceCorrectionToggle" type="checkbox" autocomplete="off" checked></li>
+      <li>Punctuation Allowed<input class="punctuationModeButton" type="checkbox" autocomplete="off"></li>
+      <li>Full Sentence Mode<input class="fullSentenceMode" type="checkbox" autocomplete="off"></li>
+      <li>Word Scrolling Mode<input class="wordScrollingModeButton" type="checkbox" autocomplete="off" checked></li>
+      <li>
+        <input class="timeLimitModeInput noDisplay" type="number" value="60" autocomplete="off">
+        Time Limit Mode<input class="timeLimitModeButton" type="checkbox" autocomplete="off">
+      </li>
+      <li>
+        <input class="wordLimitModeInput" type="number" value="50" step="10" autocomplete="off">
+        Word Limit Mode<input class="wordLimitModeButton" type="checkbox" autocomplete="off" checked>
+      </li>
+      <li>Show Cheatsheet<input class="showCheatsheetButton" type="checkbox" autocomplete="off" checked></li>
+      <li>Play Sound On Click<input class="playSoundOnClick" type="checkbox" autocomplete="off"></li>
+      <li>Play Sound On Error<input class="playSoundOnError" type="checkbox" autocomplete="off"></li>
+    </ul>
+  </div>
+
+  <nav>
+    <button class="currentLevel lvl1">Level 1</button>
+    <button class="lvl2">Level 2</button>
+    <button class="lvl3">Level 3</button>
+    <button class="lvl4">Level 4</button>
+    <button class="lvl5">Level 5</button>
+    <button class="lvl6">Level 6</button>
+    <button class="lvl7">All Words</button>
+    <button class="lvl8">Full Sentences</button>
+  </nav>
+
+  <div class="customInput">
+    <div class="buttonHolder">
+      <button class="discardButton">Discard</button>
+      <button class="saveButton">Save</button>
+    </div>
+    <div id="inputKeyboard"></div>
+    <div id="inputShiftKeyboard"></div>
+    <input type="text" name="customKey" id="customUIKeyInput">
+    <div id="customUILevelSelect">
+      <button class="customUILevelButton currentCustomUILevel">lvl1</button>
+      <button class="customUILevelButton">lvl2</button>
+      <button class="customUILevelButton">lvl3</button>
+      <button class="customUILevelButton">lvl4</button>
+      <button class="customUILevelButton">lvl5</button>
+      <button class="customUILevelButton">lvl6</button>
+    </div>
+  </div>
+
+  <section id="main">
+    <h1><span id="layoutName">Colemak</span> Club <small class="localBadge">Local</small></h1>
+    <div class="typingArea">
+      <div class="fade" id="fadeElement"><h2 class="noDisplay prompt"></h2></div>
+      <button id="resetButton" class="noDisplay">Reset</button>
+      <input id="userInput" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+      <div id="scoreAndClock">
+        <span id="scoreText">0/50</span>
+        <span id="timeText">0m :0 s</span>
+      </div>
+      <div id="testResults" class="transparent">
+        <div id="accuracyText"></div>
+        <div id="wpmText"></div>
+      </div>
+    </div>
+    <div class="cheatsheetContainer">
+      <div class="cheatsheet"></div>
+      <div><button class="openUIButton" aria-label="Edit custom layout"></button></div>
+    </div>
+    <div class="bottomText">
+      <h3>Your attempts stay in this browser on this Mac.</h3>
+      <h3>Source based on <a href="https://github.com/gnusenpai/colemakclub" target="_blank" rel="noreferrer">Colemak Club</a>.</h3>
+    </div>
+  </section>
+
+  <div id="mappingToggle">
+    <h6>Keyboard Mapping: <span>off</span></h6>
+    <label class="switch">
+      <input type="checkbox" autocomplete="off">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div id="progressModal" class="progressModal" aria-hidden="true">
+    <div class="progressDialog" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+      <header class="progressHeader">
+        <div>
+          <p class="eyebrow">LOCAL ANALYTICS</p>
+          <h2 id="progressTitle">Typing Progress</h2>
+          <p class="progressPrivacy">Stored locally with IndexedDB. Nothing is uploaded.</p>
+        </div>
+        <button id="closeProgressButton" class="closeProgressButton" type="button" aria-label="Close progress">×</button>
+      </header>
+
+      <div class="progressToolbar">
+        <label>Layout
+          <select id="filterLayout"><option value="all">All layouts</option></select>
+        </label>
+        <label>Level
+          <select id="filterLevel">
+            <option value="all">All levels</option>
+            <option value="1">Level 1</option><option value="2">Level 2</option>
+            <option value="3">Level 3</option><option value="4">Level 4</option>
+            <option value="5">Level 5</option><option value="6">Level 6</option>
+            <option value="7">All Words</option><option value="8">Sentences</option>
+          </select>
+        </label>
+        <label>Range
+          <select id="filterRange">
+            <option value="all">All time</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="filterStatus">
+            <option value="all">All attempts</option>
+            <option value="completed">Completed</option>
+            <option value="abandoned">Abandoned</option>
+          </select>
+        </label>
+      </div>
+
+      <section class="statGrid" aria-label="Summary statistics">
+        <article><span>Attempts</span><strong id="statAttempts">0</strong></article>
+        <article><span>Best WPM</span><strong id="statBestWpm">—</strong></article>
+        <article><span>Last 10 avg.</span><strong id="statRecentWpm">—</strong></article>
+        <article><span>Avg. accuracy</span><strong id="statAccuracy">—</strong></article>
+        <article><span>Practice time</span><strong id="statPracticeTime">0m</strong></article>
+      </section>
+
+      <section class="chartGrid">
+        <article class="chartCard">
+          <div class="chartHeading"><h3>WPM over time</h3><span id="wpmTrendLabel"></span></div>
+          <canvas id="wpmChart" width="900" height="280"></canvas>
+        </article>
+        <article class="chartCard">
+          <div class="chartHeading"><h3>Accuracy over time</h3><span id="accuracyTrendLabel"></span></div>
+          <canvas id="accuracyChart" width="900" height="280"></canvas>
+        </article>
+      </section>
+
+      <section class="progressLowerGrid">
+        <article class="keyErrorCard">
+          <div class="sectionHeading"><h3>Most missed keys</h3><span>Expected character</span></div>
+          <div id="keyErrorList" class="keyErrorList"><p class="emptyState">No errors recorded yet.</p></div>
+        </article>
+
+        <article class="dataActionsCard">
+          <h3>Local data</h3>
+          <p>Export JSON for a complete backup. CSV is convenient for Excel or Google Sheets.</p>
+          <div class="dataButtons">
+            <button id="exportJsonButton" type="button">Export JSON</button>
+            <button id="exportCsvButton" type="button">Export CSV</button>
+            <label class="importButton">Import JSON<input id="importJsonInput" type="file" accept="application/json,.json"></label>
+            <button id="clearDataButton" class="dangerButton" type="button">Clear all data</button>
+          </div>
+          <p id="dataMessage" class="dataMessage" role="status"></p>
+        </article>
+      </section>
+
+      <section class="historySection">
+        <div class="sectionHeading"><h3>Attempt history</h3><span id="historyCount">0 shown</span></div>
+        <div class="tableWrap">
+          <table>
+            <thead><tr>
+              <th>Date</th><th>Layout</th><th>Level</th><th>Mode</th><th>Time</th>
+              <th>WPM</th><th>Accuracy</th><th>Errors</th><th>Backspaces</th><th>Status</th><th></th>
+            </tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="logic/layoutInfo.js"></script>
+  <script src="logic/wordList.js"></script>
+  <script src="logic/keyboardDivs.js"></script>
+  <script src="logic/tracker.js"></script>
+  <script src="logic/app.js"></script>
+</body>
+</html>
